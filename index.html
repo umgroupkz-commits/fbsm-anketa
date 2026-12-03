@@ -92,6 +92,7 @@ button[disabled] { opacity: .55; cursor: progress; }
 .status { grid-column: 1; font-size: 13px; font-weight: 600; }
 .status.da { color: var(--shtamp); }
 .status.net { color: var(--tusk); font-weight: 500; }
+.status.netot { color: var(--vnimanie); }
 .knopka-fayl { grid-column: 2; grid-row: 1 / span 3; background: transparent; color: var(--shtamp); border-color: var(--shtamp); padding: 0 14px; font-size: 15px; position: relative; }
 .knopka-fayl.zagruzka { opacity: .6; pointer-events: none; }
 .knopka-blank { grid-column: 1; justify-self: start; min-height: 40px; margin-top: 4px; padding: 0 12px; font-size: 14px; background: transparent; color: var(--shtamp); border-color: var(--shtamp); }
@@ -253,13 +254,14 @@ button[disabled] { opacity: .55; cursor: progress; }
   function strokaDoka(d) {
     const div = document.createElement("div");
     div.className = "dok"; div.dataset.dok = d.key;
-    const sdano = d.count > 0;
+    // neTot: файл есть, но это другой документ - сданным не считается, нужен ещё один.
+    const sdano = d.count > 0 && !d.neTot;
     const nazv = document.createElement("div"); nazv.className = "dok-nazv"; nazv.textContent = d.title;
     div.append(nazv);
     if (d.hint) { const p = document.createElement("div"); p.className = "dok-podsk"; p.textContent = d.hint; div.append(p); }
     const s = document.createElement("div");
-    s.className = "status " + (sdano ? "da" : "net");
-    s.textContent = sdano ? (d.count > 1 ? `Сдано · файлов: ${d.count}` : "Сдано") : (d.neobyazatelno ? "Не обязательно — если есть" : "Не сдано");
+    s.className = "status " + (sdano ? "da" : d.neTot ? "netot" : "net");
+    s.textContent = d.neTot ? "Загружен другой документ. Загрузите нужный." : sdano ? (d.count > 1 ? `Сдано · файлов: ${d.count}` : "Сдано") : (d.neobyazatelno ? "Не обязательно — если есть" : "Не сдано");
     div.append(s);
     if (d.blank) {
       const b = document.createElement("button");
